@@ -2,7 +2,7 @@ export interface Card {
   id: number;
   card: string;
   description: string;
-  action: 'attack' | 'deffence' | 'mana';
+  action: 'attack' | 'defense' | 'mana';
   quantity: number;
   type: string;
   color: string;

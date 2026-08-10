@@ -7,6 +7,7 @@ import MessageBox from "./components/MessageBox";
 import DebuggerBox from "./components/DebuggerBox";
 import CardBox from "./components/CardBox";
 import AsteroidBox from "./components/AsteroidBox";
+import JourneyMap from "./components/JourneyMap";
 
 export default function App() {
   const [drawPile, setDrawPile] = useState<Card[]>(basicDeck);
@@ -22,6 +23,75 @@ export default function App() {
   const [shield, setShield] = useState(0);
   const [history, setHistory] = useState<string[]>([]);
   const [disabled, setDisabled] = useState(false);
+
+  function shuffleCards<T>(cards: T[]): T[] {
+    const shuffled = [...cards];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  function refillDrawPileIfNeeded(
+    currentDrawPile: Card[],
+    currentDiscardPile: Card[]
+  ): { draw: Card[]; discard: Card[] } {
+    if (currentDrawPile.length > 0) {
+      return { draw: currentDrawPile, discard: currentDiscardPile };
+    }
+    if (currentDiscardPile.length === 0) {
+      return { draw: currentDrawPile, discard: currentDiscardPile };
+    }
+    return { draw: shuffleCards(currentDiscardPile), discard: [] };
+  }
+
+  function drawOneCard(
+    currentDrawPile: Card[],
+    currentDiscardPile: Card[]
+  ): { card?: Card; draw: Card[]; discard: Card[] } {
+    const replenished = refillDrawPileIfNeeded(currentDrawPile, currentDiscardPile);
+    if (replenished.draw.length === 0) {
+      return {
+        card: undefined,
+        draw: replenished.draw,
+        discard: replenished.discard
+      };
+    }
+
+    return {
+      card: replenished.draw[0],
+      draw: replenished.draw.slice(1),
+      discard: replenished.discard
+    };
+  }
+
+  function applyCardEffect(
+    content: Card | undefined,
+    currentMana: number,
+    currentShield: number,
+    currentOre: number
+  ): { nextMana: number; nextShield: number; nextOre: number } {
+    let nextMana = currentMana;
+    let nextShield = currentShield;
+    let nextOre = currentOre;
+
+    if (content !== undefined && content.action === "attack") {
+      nextOre = currentOre - content.quantity;
+    }
+    if (content !== undefined && content.action === "defense") {
+      nextShield = currentShield + content.quantity;
+    }
+    if (content !== undefined && content.action === "mana") {
+      nextMana = currentMana + content.quantity;
+    }
+
+    return { nextMana, nextShield, nextOre };
+  }
+
+  function timeout(delay: number) {
+    return new Promise((res) => setTimeout(res, delay));
+  }
 
   function drawCards() {}
 
@@ -39,9 +109,9 @@ export default function App() {
         setLife(thisLife);
       }
     }
-    let newAsteroidDrawPile = [...asteroidDrawPile];
-    let newAsteroidHand = [...asteroidHand];
-    let newAsteroidDiscardPile = [...asteroidDiscardPile];
+    const newAsteroidDrawPile = [...asteroidDrawPile];
+    const newAsteroidHand = [...asteroidHand];
+    const newAsteroidDiscardPile = [...asteroidDiscardPile];
     newAsteroidDrawPile.sort(() => 0.5 - Math.random());
     if (newAsteroidHand[0] !== undefined)
       newAsteroidDiscardPile.push(newAsteroidHand[0]);
@@ -51,33 +121,37 @@ export default function App() {
     setAsteroidHand(newAsteroidHand);
     newAsteroidDrawPile.splice(0, 1);
     setAsteroidDrawPile(newAsteroidDrawPile);
-    newShield - damage >= 0 ? setShield(newShield - damage) : setShield(0);
+    if (newShield - damage >= 0) {
+      setShield(newShield - damage);
+    } else {
+      setShield(0);
+    }
   };
 
   async function playCard({ content, pos }: { content?: Card; pos: string }) {
-    let newMana = mana;
-    let newShield = shield;
-    if (content !== undefined && content.action === "attack") {
-      setOre(ore - content.quantity);
-    }
-    if (content !== undefined && content.action === "deffence") {
-      newShield = shield + content.quantity;
-      setShield(newShield);
-    }
-    if (content !== undefined && content.action === "mana") {
-      newMana = newMana + content.quantity;
-    }
+    const effectResult = applyCardEffect(content, mana, shield, ore);
+    let newMana = effectResult.nextMana;
+    const newShield = effectResult.nextShield;
+    const newOre = effectResult.nextOre;
+
     let newDrawPile = [...drawPile];
-    let newHand = [...hand];
+    const newHand = [...hand];
     let newDiscardPile = [...discardPile];
-    newDrawPile.sort(() => 0.5 - Math.random());
 
     if (newHand.length > 0) {
       const index = newHand.findIndex((x) => x.id === content?.id);
       if (index !== -1) {
         newDiscardPile.push(newHand[index]);
-        newHand.splice(index, 1, newDrawPile[0]);
-        newDrawPile.splice(0, 1);
+
+        const drawResult = drawOneCard(newDrawPile, newDiscardPile);
+        newDrawPile = drawResult.draw;
+        newDiscardPile = drawResult.discard;
+        if (drawResult.card) {
+          newHand.splice(index, 1, drawResult.card);
+        } else {
+          newHand.splice(index, 1);
+        }
+
         newMana = newMana - 1;
         const newHistory = [...history];
         newHistory.push("Mana -1, ");
@@ -85,33 +159,30 @@ export default function App() {
         setHistory(newHistory);
       }
     } else {
-      newHand.push(newDrawPile[0]);
-      newHand.push(newDrawPile[1]);
-      newHand.push(newDrawPile[2]);
-      newHand.push(newDrawPile[3]);
-      newDrawPile.splice(0, 1);
-      newDrawPile.splice(0, 1);
-      newDrawPile.splice(0, 1);
-      newDrawPile.splice(0, 1);
+      for (let i = 0; i < 4; i += 1) {
+        const drawResult = drawOneCard(newDrawPile, newDiscardPile);
+        newDrawPile = drawResult.draw;
+        newDiscardPile = drawResult.discard;
+        if (drawResult.card) {
+          newHand.push(drawResult.card);
+        }
+      }
       asteroidTurn(newShield);
     }
 
-    if (newDrawPile.length === 0) {
-      newDrawPile = [...newDiscardPile];
-      newDiscardPile = [];
-    }
+    const replenished = refillDrawPileIfNeeded(newDrawPile, newDiscardPile);
+    newDrawPile = replenished.draw;
+    newDiscardPile = replenished.discard;
 
     setDrawPile(newDrawPile);
     setHand(newHand);
     setDiscardPile(newDiscardPile);
+    setOre(newOre);
+    setShield(newShield);
 
     const posIndex = parseInt(pos, 10);
     if (newHand[posIndex]) {
       setDescription(newHand[posIndex].description);
-    }
-
-    function timeout(delay: number) {
-      return new Promise((res) => setTimeout(res, delay));
     }
 
     if (newMana === 0) {
@@ -221,9 +292,9 @@ export default function App() {
             }
             onMouseLeave={() => setDescription("")}
           >
-            Mana{" "}
+            Mana{" "} ⚡
           </span>
-          <b>{mana}</b> | Mission Functional Capacity <b>{life}</b> | Shield{" "}
+          <b>{mana}</b> | Life-support Integrity, Fuel & Endurance (LIFE) ❤️ <b>{life}</b> | Shield{" "} 🛡️
           <b>{shield}</b>
         </p>
       </div>
@@ -261,6 +332,7 @@ export default function App() {
           Next{" "}
         </button>
       </div>
+      <JourneyMap />
     </div>
   );
 }

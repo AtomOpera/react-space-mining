@@ -161,7 +161,7 @@ export default function App() {
     // if (content !== undefined && content.action === "attack") {
     //   setOre(ore - cardPlayed.quantity);
     // }
-    // if (content !== undefined && content.action === "deffence") {
+    // if (content !== undefined && content.action === "defense") {
     //   setShield(shield + cardPlayed.quantity);
     // }
     // if (content !== undefined && content.action === "mana") {

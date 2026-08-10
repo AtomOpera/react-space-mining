@@ -41,7 +41,7 @@ const basicDeck: Card[] = [
     id: 5,
     card: "Shield",
     description: "Shield description",
-    action: "deffence",
+    action: "defense",
     quantity: 6,
     type: "Physical",
     color: "0, 0, 0"
@@ -50,7 +50,7 @@ const basicDeck: Card[] = [
     id: 6,
     card: "Shield",
     description: "Shield description",
-    action: "deffence",
+    action: "defense",
     quantity: 6,
     type: "Physical",
     color: "0, 0, 0"
@@ -59,7 +59,7 @@ const basicDeck: Card[] = [
     id: 7,
     card: "Shield",
     description: "Shield description",
-    action: "deffence",
+    action: "defense",
     quantity: 6,
     type: "Physical",
     color: "0, 0, 0"
