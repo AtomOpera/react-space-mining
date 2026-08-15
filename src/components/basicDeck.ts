@@ -3,7 +3,8 @@ import type { Card } from '../types';
 const basicDeck: Card[] = [
   {
     id: 1,
-    card: "Extract",
+    card: "Extract 1",
+    // card: "1",
     description: "Extract description",
     action: "attack",
     quantity: 6,
@@ -12,7 +13,8 @@ const basicDeck: Card[] = [
   },
   {
     id: 2,
-    card: "Extract",
+    card: "Extract 2",
+    // card: "2",
     description: "Extract description",
     action: "attack",
     quantity: 6,
@@ -21,7 +23,8 @@ const basicDeck: Card[] = [
   },
   {
     id: 3,
-    card: "Extract",
+    card: "Extract 3",
+    // card: "3",
     description: "Extract description",
     action: "attack",
     quantity: 6,
@@ -30,7 +33,8 @@ const basicDeck: Card[] = [
   },
   {
     id: 4,
-    card: "Extract",
+    card: "Extract 4",
+    // card: "4",
     description: "Extract description",
     action: "attack",
     quantity: 6,
@@ -39,7 +43,9 @@ const basicDeck: Card[] = [
   },
   {
     id: 5,
-    card: "Shield",
+    // card: "Shield 1",
+    card: "Shield 1",
+    // card: "5",
     description: "Shield description",
     action: "defense",
     quantity: 6,
@@ -48,7 +54,9 @@ const basicDeck: Card[] = [
   },
   {
     id: 6,
-    card: "Shield",
+    // card: "Shield 2",
+    card: "Shield 2",
+    // card: "6",
     description: "Shield description",
     action: "defense",
     quantity: 6,
@@ -57,7 +65,9 @@ const basicDeck: Card[] = [
   },
   {
     id: 7,
-    card: "Shield",
+    // card: "Shield 3",
+    card: "Shield 3",
+    // card: "7",
     description: "Shield description",
     action: "defense",
     quantity: 6,
@@ -66,7 +76,9 @@ const basicDeck: Card[] = [
   },
   {
     id: 8,
-    card: "Automation",
+    // card: "Automation 1",
+    card: "Automation 1",
+    // card: "8",
     description: "Automation description",
     action: "mana",
     quantity: 2,

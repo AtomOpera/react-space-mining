@@ -23,6 +23,7 @@ export default function App() {
   const [shield, setShield] = useState(0);
   const [history, setHistory] = useState<string[]>([]);
   const [disabled, setDisabled] = useState(false);
+  const [initialized, setInitialized] = useState(false);
 
   function shuffleCards<T>(cards: T[]): T[] {
     const shuffled = [...cards];
@@ -38,11 +39,14 @@ export default function App() {
     currentDiscardPile: Card[]
   ): { draw: Card[]; discard: Card[] } {
     if (currentDrawPile.length > 0) {
+      console.log("there are still cards in the draw pile");
       return { draw: currentDrawPile, discard: currentDiscardPile };
     }
-    if (currentDiscardPile.length === 0) {
-      return { draw: currentDrawPile, discard: currentDiscardPile };
-    }
+    // if (currentDiscardPile.length === 0) {
+    //   console.log("discard pile is empty, cannot refill draw pile");
+    //   return { draw: currentDrawPile, discard: currentDiscardPile };
+    // }
+    console.log("shuffle discard pile");
     return { draw: shuffleCards(currentDiscardPile), discard: [] };
   }
 
@@ -51,6 +55,7 @@ export default function App() {
     currentDiscardPile: Card[]
   ): { card?: Card; draw: Card[]; discard: Card[] } {
     const replenished = refillDrawPileIfNeeded(currentDrawPile, currentDiscardPile);
+    // TODO I belive there is a bug here
     if (replenished.draw.length === 0) {
       return {
         card: undefined,
@@ -93,9 +98,71 @@ export default function App() {
     return new Promise((res) => setTimeout(res, delay));
   }
 
-  function drawCards() {}
+  function drawCards() {
+    if (!initialized) {
+      start();
+      setInitialized(true);
+      return;
+    }
+    let newDrawPile = [...drawPile];
+    let newDiscardPile = [...discardPile];
+    const newHand: Card[] = [];
 
-  function start() {}
+    // move current hand to discard
+    if (hand.length > 0) {
+      newDiscardPile.push(...hand);
+    }
+
+    // draw up to 4 cards
+    for (let i = 0; i < 4; i += 1) {
+      const drawResult = drawOneCard(newDrawPile, newDiscardPile);
+      newDrawPile = drawResult.draw;
+      newDiscardPile = drawResult.discard;
+      if (drawResult.card) {
+        newHand.push(drawResult.card);
+      }
+    }
+
+    // refill is handled by drawOneCard calls; avoid double-calling here
+
+    setDrawPile(newDrawPile);
+    setDiscardPile(newDiscardPile);
+    setHand(newHand);
+  }
+
+  function start() {
+    // shuffle main draw pile
+    let newDrawPile = shuffleCards([...drawPile]);
+    let newDiscardPile: Card[] = [];
+    const newHand: Card[] = [];
+
+    // draw initial player hand (up to 4)
+    for (let i = 0; i < 4; i += 1) {
+      const drawResult = drawOneCard(newDrawPile, newDiscardPile);
+      newDrawPile = drawResult.draw;
+      newDiscardPile = drawResult.discard;
+      if (drawResult.card) newHand.push(drawResult.card);
+    }
+
+    // shuffle and draw initial asteroid hand (1 card)
+    const newAsteroidDrawPile = shuffleCards([...asteroidDrawPile]);
+    const newAsteroidHand: AsteroidCard[] = [];
+    if (newAsteroidDrawPile.length > 0) {
+      newAsteroidHand.push(newAsteroidDrawPile[0]);
+      newAsteroidDrawPile.splice(0, 1);
+    }
+
+    // reset discard piles and set state
+    setDrawPile(newDrawPile);
+    setDiscardPile(newDiscardPile);
+    setHand(newHand);
+
+    setAsteroidDrawPile(newAsteroidDrawPile);
+    setAsteroidHand(newAsteroidHand);
+    setAsteroidDiscardPile([]);
+    setInitialized(true);
+  }
+
 
   const asteroidTurn = (newShield: number) => {
     let damage = 0;
@@ -129,6 +196,11 @@ export default function App() {
   };
 
   async function playCard({ content, pos }: { content?: Card; pos: string }) {
+    if (!initialized) {
+      start();
+      setInitialized(true);
+      return;
+    }
     const effectResult = applyCardEffect(content, mana, shield, ore);
     let newMana = effectResult.nextMana;
     const newShield = effectResult.nextShield;
@@ -170,9 +242,9 @@ export default function App() {
       asteroidTurn(newShield);
     }
 
-    const replenished = refillDrawPileIfNeeded(newDrawPile, newDiscardPile);
-    newDrawPile = replenished.draw;
-    newDiscardPile = replenished.discard;
+    // const replenished = refillDrawPileIfNeeded(newDrawPile, newDiscardPile);
+    // newDrawPile = replenished.draw;
+    // newDiscardPile = replenished.discard;
 
     setDrawPile(newDrawPile);
     setHand(newHand);
@@ -191,6 +263,29 @@ export default function App() {
       setMana(0);
       await timeout(3000);
       asteroidTurn(newShield);
+      // after asteroid turn, discard current hand then shuffle before drawing a fresh hand
+      if (newHand.length > 0) {
+        newDiscardPile.push(...newHand);
+      }
+      // combine remaining draw pile and discard, shuffle them to randomize order
+      // const combinedPile = [...newDrawPile, ...newDiscardPile];
+      // console.log("mana shuffle");
+      // newDrawPile = shuffleCards(combinedPile);
+      // newDiscardPile = [];
+
+      const freshHand: Card[] = [];
+      for (let i = 0; i < 4; i += 1) {
+        const drawResult = drawOneCard(newDrawPile, newDiscardPile);
+        newDrawPile = drawResult.draw;
+        newDiscardPile = drawResult.discard;
+        if (drawResult.card) {
+          freshHand.push(drawResult.card);
+        }
+      }
+      // refill is handled by drawOneCard calls; avoid double-calling here
+      setDrawPile(newDrawPile);
+      setHand(freshHand);
+      setDiscardPile(newDiscardPile);
       setDisabled(false);
     }
     setMana(newMana);
