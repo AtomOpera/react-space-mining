@@ -54,20 +54,23 @@ export default function App() {
     currentDrawPile: Card[],
     currentDiscardPile: Card[]
   ): { card?: Card; draw: Card[]; discard: Card[] } {
-    const replenished = refillDrawPileIfNeeded(currentDrawPile, currentDiscardPile);
-    // TODO I belive there is a bug here
-    if (replenished.draw.length === 0) {
-      return {
-        card: undefined,
-        draw: replenished.draw,
-        discard: replenished.discard
-      };
-    }
+    // const replenished = refillDrawPileIfNeeded(currentDrawPile, currentDiscardPile);
+    // // TODO I belive there is a bug here
+    // if (replenished.draw.length === 0) {
+    //   return {
+    //     card: undefined,
+    //     draw: replenished.draw,
+    //     discard: replenished.discard
+    //   };
+    // }
 
     return {
-      card: replenished.draw[0],
-      draw: replenished.draw.slice(1),
-      discard: replenished.discard
+      // card: replenished.draw[0],
+      // draw: replenished.draw.slice(1),
+      // discard: replenished.discard
+      card: currentDrawPile[0],
+      draw: currentDrawPile.slice(1),
+      discard: currentDiscardPile
     };
   }
 
@@ -195,7 +198,7 @@ export default function App() {
     }
   };
 
-  async function playCard({ content, pos }: { content?: Card; pos: string }) {
+  async function play({ content, pos }: { content?: Card; pos: string }) {
     if (!initialized) {
       start();
       setInitialized(true);
@@ -231,7 +234,18 @@ export default function App() {
         setHistory(newHistory);
       }
     } else {
-      for (let i = 0; i < 4; i += 1) {
+      for (let i = 0; i < 4; i += 1) {  
+        //TODO
+        //if there are cards in draw card, draw one and add to hand, else, 
+        // shuffle discard pile to draw pile and draw one
+        if (newDrawPile.length === 0 && newDiscardPile.length > 0) {
+          
+          newDrawPile = shuffleCards(newDiscardPile);
+          newDiscardPile = [];
+        }
+        if (newDrawPile.length === 0 && newDiscardPile.length === 0) {
+          break; // No more cards to draw
+        }
         const drawResult = drawOneCard(newDrawPile, newDiscardPile);
         newDrawPile = drawResult.draw;
         newDiscardPile = drawResult.discard;
@@ -275,6 +289,14 @@ export default function App() {
 
       const freshHand: Card[] = [];
       for (let i = 0; i < 4; i += 1) {
+        if (newDrawPile.length === 0 && newDiscardPile.length > 0) {
+          
+          newDrawPile = shuffleCards(newDiscardPile);
+          newDiscardPile = [];
+        }
+        if (newDrawPile.length === 0 && newDiscardPile.length === 0) {
+          break; // No more cards to draw
+        }
         const drawResult = drawOneCard(newDrawPile, newDiscardPile);
         newDrawPile = drawResult.draw;
         newDiscardPile = drawResult.discard;
@@ -348,28 +370,28 @@ export default function App() {
           content={hand[0]}
           pos="0"
           setDescription={setDescription}
-          playCard={playCard}
+          playCard={play}
           disabled={disabled}
         />
         <CardBox
           content={hand[1]}
           pos="1"
           setDescription={setDescription}
-          playCard={playCard}
+          playCard={play}
           disabled={disabled}
         />
         <CardBox
           content={hand[2]}
           pos="2"
           setDescription={setDescription}
-          playCard={playCard}
+          playCard={play}
           disabled={disabled}
         />
         <CardBox
           content={hand[3]}
           pos="3"
           setDescription={setDescription}
-          playCard={playCard}
+          playCard={play}
           disabled={disabled}
         />
       </div>
@@ -420,7 +442,7 @@ export default function App() {
         <button className="startButton" onClick={start}>
           Start game{" "}
         </button>
-        <button className="playCardButton" onClick={() => playCard({ pos: "0" })}>
+        <button className="playCardButton" onClick={() => play({ pos: "0" })}>
           Play card{" "}
         </button>
         <button className="nextButton" onClick={drawCards}>
