@@ -17,7 +17,7 @@ export default function App() {
   const [asteroidHand, setAsteroidHand] = useState<AsteroidCard[]>([]);
   const [asteroidDiscardPile, setAsteroidDiscardPile] = useState<AsteroidCard[]>([]);
   const [description, setDescription] = useState("");
-  const [mana, setMana] = useState(3);
+  const [mana, setMana] = useState(5);
   const [ore, setOre] = useState(50);
   const [life, setLife] = useState(50);
   const [shield, setShield] = useState(0);
@@ -56,13 +56,13 @@ export default function App() {
   ): { card?: Card; draw: Card[]; discard: Card[] } {
     const replenished = refillDrawPileIfNeeded(currentDrawPile, currentDiscardPile);
     // TODO I belive there is a bug here
-    if (replenished.draw.length === 0) {
-      return {
-        card: undefined,
-        draw: replenished.draw,
-        discard: replenished.discard
-      };
-    }
+    // if (replenished.draw.length === 0) {
+    //   return {
+    //     card: undefined,
+    //     draw: replenished.draw,
+    //     discard: replenished.discard
+    //   };
+    // }
 
     return {
       card: replenished.draw[0],
@@ -258,7 +258,7 @@ export default function App() {
     }
 
     if (newMana === 0) {
-      newMana = 3;
+      newMana = 5;
       setDisabled(true);
       setMana(0);
       await timeout(3000);
@@ -282,7 +282,17 @@ export default function App() {
           freshHand.push(drawResult.card);
         }
       }
+      //TODO: here is where the last drawOneCard may have left 
+      // the draw pile empty, so we need to refill it if needed 
+      // before setting state
+      
+      //TODO: refactor this to avoid double-calling refillDrawPileIfNeeded, 
+      // which is already called in drawOneCard
       // refill is handled by drawOneCard calls; avoid double-calling here
+      const replenished = refillDrawPileIfNeeded(newDrawPile, newDiscardPile);
+      newDrawPile = replenished.draw;
+      newDiscardPile = replenished.discard;
+      console.log(newDrawPile)
       setDrawPile(newDrawPile);
       setHand(freshHand);
       setDiscardPile(newDiscardPile);
