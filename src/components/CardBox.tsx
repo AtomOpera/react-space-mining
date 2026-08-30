@@ -21,8 +21,9 @@ const CardBox = ({
   return (
     <>
       <button
+       className="allDisplayButton"
         style={{
-          height: "100px",
+          height: "150px",
           width: "300px",
           margin: "10px",
           padding: "10px"
@@ -34,7 +35,6 @@ const CardBox = ({
         onMouseLeave={() => setDescription("")}
         disabled={disabled}
       >
-        I am a box
         <div>
           <h4 style={{ padding: "0px" }}>{output}</h4>
           {content ? content.type : "-"}

@@ -8,8 +8,12 @@ import DebuggerBox from "./components/DebuggerBox";
 import CardBox from "./components/CardBox";
 import AsteroidBox from "./components/AsteroidBox";
 import JourneyMap from "./components/JourneyMap";
+import AllDisplay from "./components/AllDisplay";
+
+type Screen = "all" | "mining";
 
 export default function App() {
+  const [screen, setScreen] = useState<Screen>("all");
   const [drawPile, setDrawPile] = useState<Card[]>(basicDeck);
   const [hand, setHand] = useState<Card[]>([]);
   const [discardPile, setDiscardPile] = useState<Card[]>([]);
@@ -151,6 +155,11 @@ export default function App() {
     setInitialized(true);
   }
 
+  function startMining() {
+    start();
+    setScreen("mining");
+  }
+
 
   const asteroidTurn = (newShield: number) => {
     let damage = 0;
@@ -261,7 +270,7 @@ export default function App() {
       // newDiscardPile = [];
 
       setHand([]);
-      await timeout(3000);
+      await timeout(6000);
       asteroidTurn(newShield);
 
       const freshHand: Card[] = [];
@@ -290,6 +299,10 @@ export default function App() {
       setDisabled(false);
     }
     setMana(newMana);
+  }
+
+  if (screen === "all") {
+    return <AllDisplay onStartMining={startMining} />;
   }
 
   return (

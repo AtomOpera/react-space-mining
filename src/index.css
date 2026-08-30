@@ -66,6 +66,53 @@ body {
   margin: 0;
 }
 
+.allDisplay {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: 18px;
+  width: min(680px, calc(100% - 32px));
+  margin: auto;
+  padding: 48px 0;
+}
+
+.allDisplayButton {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  background: var(--social-bg);
+  font: 700 20px/1.2 var(--heading);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.allDisplayButton span:first-child {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.allDisplayButton:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.allDisplayButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .allDisplay {
+    grid-template-columns: 1fr;
+  }
+}
+
 h1,
 h2 {
   font-family: var(--heading);
