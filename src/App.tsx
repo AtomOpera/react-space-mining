@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Card, AsteroidCard } from "./types";
 import basicDeck from "./components/basicDeck";
 import asteroidDeck from "./components/asteroidDeck";
@@ -11,6 +11,12 @@ import JourneyMap from "./components/JourneyMap";
 import AllDisplay from "./components/AllDisplay";
 
 type Screen = "all" | "mining";
+type StatKey = "mana" | "life" | "shield";
+type StatFloat = {
+  id: number;
+  stat: StatKey;
+  amount: number;
+};
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("all");
@@ -28,6 +34,42 @@ export default function App() {
   const [history, setHistory] = useState<string[]>([]);
   const [disabled, setDisabled] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [statFloats, setStatFloats] = useState<StatFloat[]>([]);
+  const statFloatId = useRef(0);
+
+  function showStatFloat(stat: StatKey, amount: number) {
+    if (amount === 0) return;
+
+    statFloatId.current += 1;
+    setStatFloats((current) => [
+      ...current,
+      { id: statFloatId.current, stat, amount }
+    ]);
+  }
+
+  function removeStatFloat(id: number) {
+    setStatFloats((current) => current.filter((float) => float.id !== id));
+  }
+
+  function renderStatValue(stat: StatKey, value: number) {
+    return (
+      <span className="statValue">
+        <b>{value}</b>
+        {statFloats
+          .filter((float) => float.stat === stat)
+          .map((float) => (
+            <span
+              key={float.id}
+              className={`statFloat ${float.amount > 0 ? "statFloatGain" : "statFloatLoss"}`}
+              onAnimationEnd={() => removeStatFloat(float.id)}
+            >
+              {float.amount > 0 ? "+" : ""}
+              {float.amount}
+            </span>
+          ))}
+      </span>
+    );
+  }
 
   function shuffleCards<T>(cards: T[]): T[] {
     const shuffled = [...cards];
@@ -170,6 +212,7 @@ export default function App() {
       if (damage - newShield > 0) {
         totalDamage = damage - newShield;
         thisLife = life - totalDamage;
+        showStatFloat("life", -totalDamage);
         setLife(thisLife);
       }
     }
@@ -186,8 +229,10 @@ export default function App() {
     newAsteroidDrawPile.splice(0, 1);
     setAsteroidDrawPile(newAsteroidDrawPile);
     if (newShield - damage >= 0) {
+      showStatFloat("shield", -damage);
       setShield(newShield - damage);
     } else {
+      showStatFloat("shield", -newShield);
       setShield(0);
     }
   };
@@ -221,7 +266,15 @@ export default function App() {
           newHand.splice(index, 1);
         }
 
+        if (content?.action === "mana") {
+          showStatFloat("mana", content.quantity);
+        }
+        if (content?.action === "defense") {
+          showStatFloat("shield", content.quantity);
+        }
+
         newMana = newMana - 1;
+        showStatFloat("mana", -1);
         const newHistory = [...history];
         newHistory.push("Mana -1, ");
         newHistory.push(`Mana: ${newMana}, `);
@@ -351,13 +404,7 @@ export default function App() {
         <DescriptionBox description={description} />
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center"
-        }}
-      >
+      <div className="miningHand">
         <CardBox
           content={hand[0]}
           pos="0"
@@ -403,8 +450,8 @@ export default function App() {
           >
             Mana{" "} ⚡
           </span>
-          <b>{mana}</b> | Life-support Integrity, Fuel & Endurance (LIFE) ❤️ <b>{life}</b> | Shield{" "} 🛡️
-          <b>{shield}</b>
+          {renderStatValue("mana", mana)} | Life-support Integrity, Fuel & Endurance (LIFE) ❤️ {renderStatValue("life", life)} | Shield{" "} 🛡️
+          {renderStatValue("shield", shield)}
         </p>
       </div>
       <h1> {"\n "}</h1>

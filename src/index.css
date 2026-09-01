@@ -96,10 +96,12 @@ body {
   line-height: 1;
 }
 
-.allDisplayButton:hover {
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .allDisplayButton:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
 }
 
 .allDisplayButton:focus-visible {
@@ -107,9 +109,40 @@ body {
   outline-offset: 3px;
 }
 
+.miningHand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.miningCardButton {
+  box-sizing: border-box;
+  width: 300px;
+  min-height: 150px;
+  margin: 10px;
+  padding: 10px;
+}
+
 @media (max-width: 560px) {
   .allDisplay {
     grid-template-columns: 1fr;
+  }
+
+  .miningHand {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .miningCardButton {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -140,6 +173,48 @@ h2 {
 }
 p {
   margin: 0;
+}
+
+.statValue {
+  position: relative;
+  display: inline-flex;
+  min-width: 1.6em;
+  justify-content: center;
+}
+
+.statFloat {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  pointer-events: none;
+  font: 700 14px/1 var(--heading);
+  text-shadow: 0 1px 0 var(--bg);
+  transform: translate(-50%, 8px);
+  animation: stat-float-up 2000ms ease-out forwards;
+}
+
+.statFloatGain {
+  left: calc(50% - 6px);
+  color: #1d9a67;
+}
+
+.statFloatLoss {
+  left: calc(50% + 6px);
+  color: #d84a4a;
+}
+
+@keyframes stat-float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(1.05);
+  }
 }
 
 code,

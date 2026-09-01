@@ -19,15 +19,8 @@ const CardBox = ({
   const output = content?.card ?? "empty";
 
   return (
-    <>
       <button
-       className="allDisplayButton"
-        style={{
-          height: "150px",
-          width: "300px",
-          margin: "10px",
-          padding: "10px"
-        }}
+        className="allDisplayButton miningCardButton"
         onClick={() => playCard({ content, pos })}
         onMouseEnter={() =>
           setDescription(content ? content.description : "nothing here")
@@ -40,8 +33,6 @@ const CardBox = ({
           {content ? content.type : "-"}
         </div>
       </button>
-      <br />
-    </>
   );
 };
 
