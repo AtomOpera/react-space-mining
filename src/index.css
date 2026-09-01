@@ -190,7 +190,7 @@ p {
   font: 700 14px/1 var(--heading);
   text-shadow: 0 1px 0 var(--bg);
   transform: translate(-50%, 8px);
-  animation: stat-float-up 2000ms ease-out forwards;
+  animation: stat-float-up 4000ms ease-out forwards;
 }
 
 .statFloatGain {
