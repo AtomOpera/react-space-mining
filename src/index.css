@@ -194,12 +194,12 @@ p {
 }
 
 .statFloatGain {
-  left: calc(50% - 6px);
+  left: calc(50% - 8px);
   color: #1d9a67;
 }
 
 .statFloatLoss {
-  left: calc(50% + 6px);
+  left: calc(50% + 8px);
   color: #d84a4a;
 }
 

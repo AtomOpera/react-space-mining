@@ -11,7 +11,7 @@ import JourneyMap from "./components/JourneyMap";
 import AllDisplay from "./components/AllDisplay";
 
 type Screen = "all" | "mining";
-type StatKey = "mana" | "life" | "shield";
+type StatKey = "mana" | "life" | "shield" | "ore";
 type StatFloat = {
   id: number;
   stat: StatKey;
@@ -272,6 +272,9 @@ export default function App() {
         if (content?.action === "defense") {
           showStatFloat("shield", content.quantity);
         }
+        if (content?.action === "attack") {
+          showStatFloat("ore", -content.quantity);
+        }
 
         newMana = newMana - 1;
         showStatFloat("mana", -1);
@@ -391,7 +394,7 @@ export default function App() {
         }}
       >
         <p>
-          Remaining to substract <b>{ore}</b>
+          Remaining to substract {renderStatValue("ore", ore)}
         </p>
       </div>
       <div
