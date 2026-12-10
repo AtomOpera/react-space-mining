@@ -97,7 +97,8 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .allDisplayButton:hover {
+  .allDisplayButton:hover,
+  .backToMainButton:hover {
     border-color: var(--accent-border);
     box-shadow: var(--shadow);
     transform: translateY(-2px);
@@ -105,6 +106,28 @@ body {
 }
 
 .allDisplayButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.gameNavigation {
+  display: flex;
+  padding: 16px;
+}
+
+.backToMainButton {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  background: var(--social-bg);
+  font: 600 16px/1.2 var(--sans);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.backToMainButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

@@ -1,4 +1,21 @@
-# React + TypeScript + Vite
+# React Space Mining
+
+## Screen routes
+
+Run `npm run dev` and open either screen directly:
+
+- Main menu: `http://localhost:5173/react-space-mining/main`
+- Mining game: `http://localhost:5173/react-space-mining/game`
+
+The base URL (`/react-space-mining/`) and unknown paths redirect to the main menu.
+The Mining button opens the game, and Back to main returns to the menu.
+Browser Back and Forward also switch screens. Returning to the game keeps the
+current cards and stats; refreshing starts a fresh game.
+
+For hosting, configure the server to serve `index.html` for these routes so direct
+links and refreshes work, while keeping the `/react-space-mining/` base path.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

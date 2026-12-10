@@ -9,8 +9,8 @@ import CardBox from "./components/CardBox";
 import AsteroidBox from "./components/AsteroidBox";
 import JourneyMap from "./components/JourneyMap";
 import AllDisplay from "./components/AllDisplay";
+import { navigateToScreen, useScreenRoute } from "./routing";
 
-type Screen = "all" | "mining";
 type StatKey = "mana" | "life" | "shield" | "ore";
 type StatFloat = {
   id: number;
@@ -18,13 +18,34 @@ type StatFloat = {
   amount: number;
 };
 
+function shuffleCards<T>(cards: T[]): T[] {
+  const shuffled = [...cards];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function createInitialPiles() {
+  const cards = shuffleCards(basicDeck);
+  const asteroids = shuffleCards(asteroidDeck);
+  return {
+    drawPile: cards.slice(4),
+    hand: cards.slice(0, 4),
+    asteroidDrawPile: asteroids.slice(1),
+    asteroidHand: asteroids.slice(0, 1)
+  };
+}
+
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("all");
-  const [drawPile, setDrawPile] = useState<Card[]>(basicDeck);
-  const [hand, setHand] = useState<Card[]>([]);
+  const screen = useScreenRoute();
+  const [initialPiles] = useState(createInitialPiles);
+  const [drawPile, setDrawPile] = useState<Card[]>(initialPiles.drawPile);
+  const [hand, setHand] = useState<Card[]>(initialPiles.hand);
   const [discardPile, setDiscardPile] = useState<Card[]>([]);
-  const [asteroidDrawPile, setAsteroidDrawPile] = useState<AsteroidCard[]>(asteroidDeck);
-  const [asteroidHand, setAsteroidHand] = useState<AsteroidCard[]>([]);
+  const [asteroidDrawPile, setAsteroidDrawPile] = useState<AsteroidCard[]>(initialPiles.asteroidDrawPile);
+  const [asteroidHand, setAsteroidHand] = useState<AsteroidCard[]>(initialPiles.asteroidHand);
   const [asteroidDiscardPile, setAsteroidDiscardPile] = useState<AsteroidCard[]>([]);
   const [description, setDescription] = useState("");
   const [mana, setMana] = useState(3);
@@ -33,7 +54,6 @@ export default function App() {
   const [shield, setShield] = useState(0);
   const [history, setHistory] = useState<string[]>([]);
   const [disabled, setDisabled] = useState(false);
-  const [initialized, setInitialized] = useState(false);
   const [statFloats, setStatFloats] = useState<StatFloat[]>([]);
   const statFloatId = useRef(0);
 
@@ -69,15 +89,6 @@ export default function App() {
           ))}
       </span>
     );
-  }
-
-  function shuffleCards<T>(cards: T[]): T[] {
-    const shuffled = [...cards];
-    for (let i = shuffled.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
   }
 
   function refillDrawPileIfNeeded(
@@ -133,11 +144,6 @@ export default function App() {
   }
 
   function drawCards() {
-    if (!initialized) {
-      start();
-      setInitialized(true);
-      return;
-    }
     let newDrawPile = [...drawPile];
     let newDiscardPile = [...discardPile];
     const newHand: Card[] = [];
@@ -194,12 +200,6 @@ export default function App() {
     setAsteroidDrawPile(newAsteroidDrawPile);
     setAsteroidHand(newAsteroidHand);
     setAsteroidDiscardPile([]);
-    setInitialized(true);
-  }
-
-  function startMining() {
-    start();
-    setScreen("mining");
   }
 
 
@@ -238,11 +238,6 @@ export default function App() {
   };
 
   async function playCard({ content, pos }: { content?: Card; pos: string }) {
-    if (!initialized) {
-      start();
-      setInitialized(true);
-      return;
-    }
     const effectResult = applyCardEffect(content, mana, shield, ore);
     let newMana = effectResult.nextMana;
     const newShield = effectResult.nextShield;
@@ -357,12 +352,21 @@ export default function App() {
     setMana(newMana);
   }
 
-  if (screen === "all") {
-    return <AllDisplay onStartMining={startMining} />;
+  if (screen === "main") {
+    return <AllDisplay onStartMining={() => navigateToScreen("game")} />;
   }
 
   return (
     <div className="App">
+      <nav className="gameNavigation" aria-label="Game navigation">
+        <button
+          className="backToMainButton"
+          type="button"
+          onClick={() => navigateToScreen("main")}
+        >
+          <span aria-hidden="true">← </span>Back to main
+        </button>
+      </nav>
       <div
         style={{
           display: "flex",
